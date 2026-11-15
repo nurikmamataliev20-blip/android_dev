@@ -2,26 +2,32 @@ import "package:android_dev/screens/home_screen/models/comment_model.dart";
 
 class PostModel {
   final String? imageUrl;
-  int? likeCount;
-  int? commentCount;
+  final int likeCount;
   final String? description;
   final List<CommentModel> comments;
-  bool isLiked = false;
+  final bool isLiked;
 
-  PostModel({
+  const PostModel({
     this.imageUrl,
-    this.likeCount,
-    int? commentCount,
+    this.likeCount = 0,
     this.description,
+    this.comments = const [],
+    this.isLiked = false,
+  });
+
+  int get commentCount => comments.length;
+
+  PostModel copyWith({
+    int? likeCount,
     List<CommentModel>? comments,
-  })  : comments = comments ?? [],
-        commentCount = commentCount ?? comments?.length ?? 0;
-
-  void addLike(int newCount) {
-    likeCount = newCount;
-  }
-
-  void addComment(int newCount) {
-    commentCount = newCount;
+    bool? isLiked,
+  }) {
+    return PostModel(
+      imageUrl: imageUrl,
+      description: description,
+      likeCount: likeCount ?? this.likeCount,
+      comments: comments ?? this.comments,
+      isLiked: isLiked ?? this.isLiked,
+    );
   }
 }

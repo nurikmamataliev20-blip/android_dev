@@ -1,46 +1,30 @@
 import "package:android_dev/screens/content/post_widget.dart";
 import "package:android_dev/screens/content/stories_list.dart";
-import "package:android_dev/screens/home_screen/data/posts_data.dart";
-import "package:android_dev/screens/home_screen/data/stories_data.dart";
-import "package:android_dev/screens/home_screen/services/post_services.dart";
+import "package:android_dev/screens/home_screen/providers/post_providers.dart";
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-class HomeTab extends StatefulWidget {
+class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
 
   @override
-  State<HomeTab> createState() => _HomeTabState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stories = ref.watch(storiesProvider);
+    final postCount = ref.watch(postsProvider.select((posts) => posts.length));
 
-class _HomeTabState extends State<HomeTab> {
-  final PostServices postServices = PostServices();
-
-  @override
-  void initState() {
-    super.initState();
-    postServices.batchAddPosts(postsData);
-    postServices.batchAddStories(storiesData);
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[200],
-      appBar: AppBar(
-        title: const Text('Instagram'),
-      ),
+      appBar: AppBar(title: const Text('Instagram')),
       body: Column(
         children: [
-          StoriesList(stories: postServices.stories),
+          StoriesList(stories: stories),
           Expanded(
             child: ListView.builder(
-              itemCount: postServices.posts.length,
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: PostWidget(post: postServices.posts[index]),
-                );
-              },
+              itemCount: postCount,
+              itemBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: PostWidget(index: index),
+              ),
             ),
           ),
         ],

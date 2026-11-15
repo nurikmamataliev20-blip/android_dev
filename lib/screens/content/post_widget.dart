@@ -1,126 +1,35 @@
-import "package:android_dev/screens/content/comment_widget.dart";
-import "package:android_dev/screens/home_screen/models/comment_model.dart";
-import "package:android_dev/screens/home_screen/models/post_model.dart";
+import "package:android_dev/screens/content/comments_sheet.dart";
+import "package:android_dev/screens/home_screen/providers/post_providers.dart";
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-class PostWidget extends StatefulWidget {
-  final PostModel? post;
-  const PostWidget({super.key, required this.post});
+class PostWidget extends ConsumerWidget {
+  final int index;
+  const PostWidget({super.key, required this.index});
 
-  @override
-  State<PostWidget> createState() => _PostWidgetState();
-}
-
-class _PostWidgetState extends State<PostWidget> {
-  void toggleLike() {
-    final post = widget.post;
-    if (post == null) return;
-    setState(() {
-      if (post.isLiked) {
-        post.addLike((post.likeCount ?? 1) - 1);
-      } else {
-        post.addLike((post.likeCount ?? 0) + 1);
-      }
-      post.isLiked = !post.isLiked;
-    });
-  }
-
-  void openBottomSheet() {
-    final post = widget.post;
-    if (post == null) return;
-    final controller = TextEditingController();
-
+  void _openComments(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: SizedBox(
-                height: 420,
-                child: Column(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Text(
-                        'Комментарии',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: post.comments.isEmpty
-                          ? const Center(child: Text('Пока нет комментариев'))
-                          : ListView.builder(
-                        itemCount: post.comments.length,
-                        itemBuilder: (context, index) => CommentWidget(
-                          comment: post.comments[index],
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: controller,
-                              decoration: const InputDecoration(
-                                hintText: 'Добавить комментарий...',
-                                border: OutlineInputBorder(),
-                                isDense: true,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.send),
-                            onPressed: () {
-                              final text = controller.text.trim();
-                              if (text.isEmpty) return;
-                              post.comments.add(CommentModel(
-                                author: 'me',
-                                avatarUrl: 'https://i.pravatar.cc/100?u=me',
-                                text: text,
-                              ));
-                              post.addComment(post.comments.length);
-                              controller.clear();
-                              setModalState(() {});
-                              setState(() {});
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      builder: (_) => CommentsSheet(postIndex: index),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final post = widget.post;
-    final isLiked = post?.isLiked ?? false;
+  Widget build(BuildContext context, WidgetRef ref) {
+    // подписываемся только на ЭТОТ пост: остальные посты не перерисовываются
+    final post = ref.watch(postsProvider.select((posts) => posts[index]));
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8.0),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Colors.grey,
             spreadRadius: 2,
             blurRadius: 5,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -131,7 +40,7 @@ class _PostWidgetState extends State<PostWidget> {
           ClipRRect(
             borderRadius: BorderRadius.circular(8.0),
             child: Image.network(
-              post?.imageUrl ?? 'https://via.placeholder.com/150',
+              post.imageUrl ?? 'https://via.placeholder.com/150',
               width: double.infinity,
               fit: BoxFit.cover,
             ),
@@ -140,19 +49,17 @@ class _PostWidgetState extends State<PostWidget> {
             children: [
               IconButton(
                 icon: Icon(
-                  isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: isLiked ? Colors.red : null,
+                  post.isLiked ? Icons.favorite : Icons.favorite_border,
+                  color: post.isLiked ? Colors.red : null,
                 ),
-                onPressed: toggleLike,
+                onPressed: () =>
+                    ref.read(postsProvider.notifier).toggleLike(index),
               ),
               IconButton(
                 icon: const Icon(Icons.comment),
-                onPressed: openBottomSheet,
+                onPressed: () => _openComments(context),
               ),
-              IconButton(
-                icon: const Icon(Icons.share),
-                onPressed: () {},
-              ),
+              IconButton(icon: const Icon(Icons.share), onPressed: () {}),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.bookmark_border),
@@ -163,23 +70,23 @@ class _PostWidgetState extends State<PostWidget> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              'Лайков: ${post?.likeCount ?? 0}',
+              'Лайков: ${post.likeCount}',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
             child: Text(
-              post?.description ?? '',
+              post.description ?? '',
               style: const TextStyle(fontSize: 16.0),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: GestureDetector(
-              onTap: openBottomSheet,
+              onTap: () => _openComments(context),
               child: Text(
-                'Все комментарии (${post?.commentCount ?? 0})',
+                'Все комментарии (${post.commentCount})',
                 style: const TextStyle(color: Colors.grey),
               ),
             ),
