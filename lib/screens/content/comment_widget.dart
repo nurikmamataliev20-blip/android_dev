@@ -13,17 +13,17 @@ class CommentWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Avatar(imageUrl: comment.avatarUrl, radius: 16),
+          Avatar(imageUrl: comment.authorAvatarUrl, radius: 16),
           const SizedBox(width: 10),
           Expanded(
             child: Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '${comment.author} ',
+                    text: '${comment.authorName} ',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  TextSpan(text: comment.text),
+                  TextSpan(text: comment.body),
                 ],
               ),
             ),

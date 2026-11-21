@@ -1,25 +1,24 @@
 import "package:android_dev/screens/content/comments_sheet.dart";
-import "package:android_dev/screens/home_screen/providers/post_providers.dart";
+import "package:android_dev/screens/home_screen/models/post_model.dart";
+import "package:android_dev/screens/home_screen/state/feed_controller.dart";
+import "package:android_dev/widgets/avatar.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 class PostWidget extends ConsumerWidget {
-  final int index;
-  const PostWidget({super.key, required this.index});
+  final PostModel post;
+  const PostWidget({super.key, required this.post});
 
   void _openComments(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (_) => CommentsSheet(postIndex: index),
+      builder: (_) => CommentsSheet(postId: post.id),
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // подписываемся только на ЭТОТ пост: остальные посты не перерисовываются
-    final post = ref.watch(postsProvider.select((posts) => posts[index]));
-
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -37,13 +36,19 @@ class PostWidget extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: Row(
+              children: [
+                Avatar(imageUrl: post.authorAvatarUrl, radius: 16),
+                const SizedBox(width: 8),
+                Text(post.authorName, style: const TextStyle(fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
           ClipRRect(
             borderRadius: BorderRadius.circular(8.0),
-            child: Image.network(
-              post.imageUrl ?? 'https://via.placeholder.com/150',
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
+            child: Image.network(post.imageUrl, width: double.infinity, fit: BoxFit.cover),
           ),
           Row(
             children: [
@@ -52,8 +57,7 @@ class PostWidget extends ConsumerWidget {
                   post.isLiked ? Icons.favorite : Icons.favorite_border,
                   color: post.isLiked ? Colors.red : null,
                 ),
-                onPressed: () =>
-                    ref.read(postsProvider.notifier).toggleLike(index),
+                onPressed: () => ref.read(feedControllerProvider).toggleLike(post.id),
               ),
               IconButton(
                 icon: const Icon(Icons.comment),
@@ -61,10 +65,7 @@ class PostWidget extends ConsumerWidget {
               ),
               IconButton(icon: const Icon(Icons.share), onPressed: () {}),
               const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.bookmark_border),
-                onPressed: () {},
-              ),
+              IconButton(icon: const Icon(Icons.bookmark_border), onPressed: () {}),
             ],
           ),
           Padding(
@@ -76,10 +77,7 @@ class PostWidget extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-            child: Text(
-              post.description ?? '',
-              style: const TextStyle(fontSize: 16.0),
-            ),
+            child: Text(post.description, style: const TextStyle(fontSize: 16.0)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
