@@ -5,10 +5,17 @@ import "package:android_dev/widgets/app_network_image.dart";
 import "package:android_dev/widgets/avatar.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:go_router/go_router.dart";
 
 class PostWidget extends ConsumerWidget {
   final PostModel post;
-  const PostWidget({super.key, required this.post});
+
+  /// В ленте тап по фото открывает /post/:id, на самом экране деталей — нет.
+  final bool openDetailsOnTap;
+
+  const PostWidget({super.key, required this.post, this.openDetailsOnTap = true});
+
+  void _openDetails(BuildContext context) => context.push('/post/${post.id}');
 
   void _openComments(BuildContext context) {
     showModalBottomSheet(
@@ -37,15 +44,30 @@ class PostWidget extends ConsumerWidget {
                   Avatar(imageUrl: post.authorAvatarUrl, radius: 16, label: post.authorName),
                   const SizedBox(width: 8),
                   Text(post.authorName, style: text.titleSmall),
+                  const Spacer(),
+                  if (openDetailsOnTap)
+                    IconButton(
+                      tooltip: 'Открыть пост',
+                      icon: const Icon(Icons.open_in_full, size: 20),
+                      onPressed: () => _openDetails(context),
+                    ),
                 ],
               ),
             ),
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: AppNetworkImage(
-                url: post.imageUrl,
-                width: double.infinity,
-                semanticLabel: 'Фото поста ${post.authorName}',
+            GestureDetector(
+              onTap: openDetailsOnTap ? () => _openDetails(context) : null,
+              onDoubleTap: () => ref.read(feedControllerProvider).toggleLike(post.id),
+              // Hero: фото «перелетает» из ленты на экран деталей
+              child: Hero(
+                tag: 'post-image-${post.id}',
+                child: AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: AppNetworkImage(
+                    url: post.imageUrl,
+                    width: double.infinity,
+                    semanticLabel: 'Фото поста ${post.authorName}',
+                  ),
+                ),
               ),
             ),
             Row(
@@ -82,7 +104,12 @@ class PostWidget extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Text(post.description, style: text.bodyLarge),
+              child: Text(
+                post.description,
+                style: text.bodyLarge,
+                maxLines: openDetailsOnTap ? 3 : null,
+                overflow: openDetailsOnTap ? TextOverflow.ellipsis : null,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
