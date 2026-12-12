@@ -1,19 +1,34 @@
+import 'package:android_dev/core/prefs/shared_prefs_provider.dart';
+import 'package:android_dev/core/theme/app_theme.dart';
+import 'package:android_dev/core/theme/theme_controller.dart';
 import 'package:android_dev/screens/auth/auth_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const ProviderScope(child: MainApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const MainApp(),
+    ),
+  );
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends ConsumerWidget {
   const MainApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: AuthGate(),
+      title: 'Instaclone',
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ref.watch(themeControllerProvider),
+      home: const AuthGate(),
     );
   }
 }
