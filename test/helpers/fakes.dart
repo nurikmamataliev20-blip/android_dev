@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:android_dev/data/api/post_dto.dart';
 import 'package:android_dev/data/api/posts_api.dart';
 import 'package:android_dev/screens/home_screen/models/comment_model.dart';
