@@ -1,5 +1,6 @@
 import "package:android_dev/screens/content/comment_widget.dart";
 import "package:android_dev/screens/home_screen/state/feed_controller.dart";
+import "package:android_dev/widgets/state_views.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -47,10 +48,16 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             const Divider(height: 1),
             Expanded(
               child: comments.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Ошибка: $e')),
+                loading: () => const LoadingView(),
+                error: (e, _) => ErrorView(
+                  message: 'Не удалось загрузить комментарии',
+                  onRetry: () => ref.invalidate(commentsProvider(widget.postId)),
+                ),
                 data: (list) => list.isEmpty
-                    ? const Center(child: Text('Пока нет комментариев'))
+                    ? const EmptyView(
+                        message: 'Пока нет комментариев',
+                        icon: Icons.chat_bubble_outline,
+                      )
                     : ListView.builder(
                   itemCount: list.length,
                   itemBuilder: (context, i) => CommentWidget(comment: list[i]),
@@ -71,7 +78,11 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                       ),
                     ),
                   ),
-                  IconButton(icon: const Icon(Icons.send), onPressed: _send),
+                  IconButton(
+                    tooltip: 'Отправить',
+                    icon: const Icon(Icons.send),
+                    onPressed: _send,
+                  ),
                 ],
               ),
             ),
