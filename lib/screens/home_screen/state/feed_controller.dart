@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:android_dev/data/repository/posts_repository.dart';
 import 'package:android_dev/screens/home_screen/models/comment_model.dart';
 import 'package:android_dev/screens/home_screen/models/post_model.dart';
@@ -57,8 +59,10 @@ final feedControllerProvider = Provider<FeedController>((ref) => FeedController(
 /// data(null) — ещё не синхронизировали, data(n) — сохранено n постов,
 /// loading — идёт запрос, error — нет сети / ошибка сервера (лента при этом работает из базы).
 class FeedSyncController extends AsyncNotifier<int?> {
+  // Синхронный build: состояние сразу data(null), а не loading,
+  // иначе первый refresh() при старте приложения был бы пропущен.
   @override
-  Future<int?> build() async => null;
+  FutureOr<int?> build() => null;
 
   Future<void> refresh() async {
     if (state.isLoading) return;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:android_dev/data/repository/posts_repository.dart';
 import 'package:android_dev/screens/home_screen/state/auth_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// error — ошибка валидации или базы (текст показывается под формой).
 class CreatePostController extends AsyncNotifier<String?> {
   @override
-  Future<String?> build() async => null;
+  FutureOr<String?> build() => null;
 
   /// Возвращает true, если пост сохранён.
   Future<bool> submit({required String caption, String? imageUrl}) async {
