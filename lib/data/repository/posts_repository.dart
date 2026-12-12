@@ -1,7 +1,7 @@
 import 'package:android_dev/core/db/seed_data.dart';
 import 'package:android_dev/data/api/api_providers.dart';
 import 'package:android_dev/data/api/post_dto.dart';
-import 'package:android_dev/data/api/postsapi.dart';
+import 'package:android_dev/data/api/posts_api.dart';
 import 'package:android_dev/screens/home_screen/models/comment_model.dart';
 import 'package:android_dev/screens/home_screen/models/post_model.dart';
 import 'package:android_dev/screens/home_screen/services/local_data_service.dart';
