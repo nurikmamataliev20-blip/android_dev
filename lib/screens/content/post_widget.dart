@@ -1,6 +1,7 @@
 import "package:android_dev/screens/content/comments_sheet.dart";
 import "package:android_dev/screens/home_screen/models/post_model.dart";
 import "package:android_dev/screens/home_screen/state/feed_controller.dart";
+import "package:android_dev/widgets/app_network_image.dart";
 import "package:android_dev/widgets/avatar.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -39,11 +40,13 @@ class PostWidget extends ConsumerWidget {
                 ],
               ),
             ),
-            Image.network(
-              post.imageUrl,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              semanticLabel: 'Фото поста ${post.authorName}',
+            AspectRatio(
+              aspectRatio: 4 / 3,
+              child: AppNetworkImage(
+                url: post.imageUrl,
+                width: double.infinity,
+                semanticLabel: 'Фото поста ${post.authorName}',
+              ),
             ),
             Row(
               children: [

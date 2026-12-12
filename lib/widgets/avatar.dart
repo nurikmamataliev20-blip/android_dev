@@ -1,5 +1,7 @@
+import "package:android_dev/widgets/app_network_image.dart";
 import "package:flutter/material.dart";
 
+/// Круглая аватарка с кэшированием картинки.
 class Avatar extends StatelessWidget {
   final String imageUrl;
   final double radius;
@@ -9,13 +11,12 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: label == null ? 'Аватар' : 'Аватар $label',
-      image: true,
-      child: CircleAvatar(
-        radius: radius,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        backgroundImage: NetworkImage(imageUrl),
+    return ClipOval(
+      child: AppNetworkImage(
+        url: imageUrl,
+        width: radius * 2,
+        height: radius * 2,
+        semanticLabel: label == null ? 'Аватар' : 'Аватар $label',
       ),
     );
   }
