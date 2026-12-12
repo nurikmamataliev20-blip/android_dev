@@ -1,3 +1,4 @@
+import "package:android_dev/screens/create_post/create_post_screen.dart";
 import "package:android_dev/screens/tabs/home_tab.dart";
 import "package:android_dev/screens/tabs/placeholder_tab.dart";
 import "package:android_dev/widgets/animated_indexed_stack.dart";
@@ -24,7 +25,7 @@ class _MainScreenState extends State<MainScreen> {
   static const _pages = [
     HomeTab(),
     PlaceholderTab(title: 'Search', icon: Icons.search),
-    PlaceholderTab(title: 'New post', icon: Icons.add_box),
+    CreatePostScreen(),
     PlaceholderTab(title: 'Activity', icon: Icons.favorite_border),
     ProfileTab(),            // было PlaceholderTab(title: 'Profile', ...)
   ];
