@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Сеть для API и картинок -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Уведомления фоновой синхронизации (Android 13+ спрашивает во время работы) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="android_dev"
         android:name="${applicationName}"

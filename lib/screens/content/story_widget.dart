@@ -1,4 +1,5 @@
 import "package:android_dev/screens/home_screen/models/story_model.dart";
+import "package:android_dev/widgets/app_network_image.dart";
 import "package:android_dev/widgets/avatar.dart";
 import "package:flutter/material.dart";
 
@@ -10,15 +11,19 @@ class StoryWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => Dialog(
-        backgroundColor: Colors.black,
+        backgroundColor: Theme.of(context).colorScheme.scrim,
         insetPadding: const EdgeInsets.all(16),
-        child: Image.network(story.imageUrl, fit: BoxFit.cover),
+        child: AppNetworkImage(
+          url: story.imageUrl,
+          semanticLabel: 'История ${story.username}',
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () => _openStory(context),
       child: Padding(
@@ -28,13 +33,13 @@ class StoryWidget extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [Colors.purple, Colors.orange],
+                  colors: [scheme.primary, scheme.tertiary],
                 ),
               ),
-              child: Avatar(imageUrl: story.avatarUrl, radius: 30),
+              child: Avatar(imageUrl: story.avatarUrl, radius: 30, label: story.username),
             ),
             const SizedBox(height: 4),
             SizedBox(

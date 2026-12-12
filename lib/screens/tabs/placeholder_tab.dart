@@ -10,12 +10,16 @@ class PlaceholderTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
       appBar: AppBar(
         title: Text(title),
       ),
       body: Center(
-        child: Icon(icon, size: 96, color: Colors.grey),
+        child: Icon(
+          icon,
+          size: 96,
+          color: Theme.of(context).colorScheme.outline,
+          semanticLabel: title,
+        ),
       ),
     );
   }

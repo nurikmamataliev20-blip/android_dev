@@ -1,18 +1,13 @@
-import "package:android_dev/screens/tabs/home_tab.dart";
-import "package:android_dev/screens/tabs/placeholder_tab.dart";
-import "package:android_dev/widgets/animated_indexed_stack.dart";
 import "package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart";
 import "package:flutter/material.dart";
-import "package:android_dev/screens/tabs/profile_tab.dart";
-class MainScreen extends StatefulWidget {
-  const new({super.key});
+import "package:go_router/go_router.dart";
 
-  @override
-  State<MainScreen> createState() => _MainScreenState();
-}
+/// Каркас с нижним баром. Сами вкладки создаёт go_router (StatefulShellRoute),
+/// здесь только бар и переключение веток.
+class MainScreen extends StatelessWidget {
+  const MainScreen({super.key, required this.navigationShell});
 
-class _MainScreenState extends State<MainScreen> {
-  int _currentIndex = 0;
+  final StatefulNavigationShell navigationShell;
 
   static const _icons = [
     Icons.home,
@@ -21,30 +16,25 @@ class _MainScreenState extends State<MainScreen> {
     Icons.favorite_border,
     Icons.person_outline,
   ];
-  static const _pages = [
-    HomeTab(),
-    PlaceholderTab(title: 'Search', icon: Icons.search),
-    PlaceholderTab(title: 'New post', icon: Icons.add_box),
-    PlaceholderTab(title: 'Activity', icon: Icons.favorite_border),
-    ProfileTab(),            // было PlaceholderTab(title: 'Profile', ...)
-  ];
+
+  void _onTap(int index) {
+    // повторный тап по активной вкладке возвращает её к корневому экрану
+    navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      body: navigationShell,
       bottomNavigationBar: AnimatedBottomNavigationBar(
         icons: _icons,
-        activeIndex: _currentIndex,
+        activeIndex: navigationShell.currentIndex,
         gapLocation: GapLocation.none,
-        backgroundColor: Colors.white,
-        activeColor: Colors.black,
-        inactiveColor: Colors.grey,
-        onTap: (index) => setState(() => _currentIndex = index),
-      ),
-      body: AnimatedIndexedStack(
-        index: _currentIndex,
-        children: _pages,
+        backgroundColor: scheme.surfaceContainer,
+        activeColor: scheme.primary,
+        inactiveColor: scheme.onSurfaceVariant,
+        onTap: _onTap,
       ),
     );
   }
