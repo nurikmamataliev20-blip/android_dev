@@ -77,7 +77,7 @@ Tests replace them with fakes through `ProviderScope`/`ProviderContainer` overri
 | Material 3, light + dark, `ColorScheme.fromSeed` | `core/theme/app_theme.dart`, `main.dart` |
 | Theme saved in shared_preferences | `core/theme/theme_controller.dart`, `core/prefs/shared_prefs_provider.dart`, switch in `screens/tabs/profile_tab.dart` |
 | Animation | `widgets/animated_indexed_stack.dart` (tab transitions), `Hero` in `screens/content/post_widget.dart` |
-| Accessibility | tooltips on icon buttons, semantic labels in `widgets/app_network_image.dart`, `widgets/avatar.dart` |
+| Accessibility | semantic labels on bottom bar tabs (`screens/main_screen.dart`), tooltips on icon buttons, labels on images in `widgets/app_network_image.dart`, `widgets/avatar.dart` |
 | Riverpod state, no logic in widgets | `screens/home_screen/state/*.dart` |
 | go_router: shell (tabs) + parameterised route | `core/router/app_router.dart` (`StatefulShellRoute`, `/post/:id`), `screens/main_screen.dart` |
 | Auth redirect | `screens/auth/auth_gate.dart` (`authRedirect`), `core/router/app_router.dart` |

@@ -129,6 +129,9 @@ main_screen) переведены с хардкод-цветов на `colorSche
 
 **screens/main_screen.dart** — каркас с нижним баром. Получает `StatefulNavigationShell` от
 go_router и вызывает `goBranch(index)`. Повторный тап по активной вкладке возвращает её к началу.
+Иконки строятся через `AnimatedBottomNavigationBar.builder`, и каждая обёрнута в `Semantics`
+с подписью («Лента», «Профиль»...) и флагом `selected`: экранный диктор TalkBack читает,
+какая это вкладка и выбрана ли она. Обычный конструктор с `icons:` подписей не поддерживает.
 
 **screens/post_detail/post_detail_screen.dart** — экран деталей: пост целиком (без обрезки текста),
 комментарии и поле ввода. Данные берутся из базы по id через `postProvider(id)`, поэтому экран
