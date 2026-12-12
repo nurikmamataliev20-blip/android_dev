@@ -47,7 +47,14 @@ class Likes extends Table {
 
 @DriftDatabase(tables: [Users, Posts, Comments, Likes])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'social_app'));
+  AppDatabase()
+      : super(
+          driftDatabase(
+            name: 'social_app',
+            // база открывается и из приложения, и из фоновой задачи WorkManager
+            native: const DriftNativeOptions(shareAcrossIsolates: true),
+          ),
+        );
 
   @override
   int get schemaVersion => 1;
