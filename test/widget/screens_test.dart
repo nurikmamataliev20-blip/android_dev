@@ -80,8 +80,12 @@ void main() {
   testWidgets('CreatePostScreen validates an empty caption', (tester) async {
     await tester.pumpWidget(_app(const CreatePostScreen()));
 
-    // кнопка ниже превью, сначала прокручиваем к ней
-    await tester.ensureVisible(find.text('Опубликовать'));
+    // кнопка ниже превью и ещё не построена: прокручиваем список, пока не появится
+    await tester.scrollUntilVisible(
+      find.text('Опубликовать'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Опубликовать'));
     await tester.pump();

@@ -1,7 +1,7 @@
 import 'package:android_dev/core/db/seed_data.dart';
 import 'package:android_dev/data/api/api_providers.dart';
 import 'package:android_dev/data/api/post_dto.dart';
-import 'package:android_dev/data/api/posts_api.dart';
+import 'package:android_dev/data/api/postsapi.dart';
 import 'package:android_dev/screens/home_screen/models/comment_model.dart';
 import 'package:android_dev/screens/home_screen/models/post_model.dart';
 import 'package:android_dev/screens/home_screen/services/local_data_service.dart';
@@ -23,34 +23,32 @@ class PostValidationException implements Exception {
 /// после чего поток из базы сам выдаёт обновлённую ленту.
 /// Без сети лента продолжает работать на сохранённых данных.
 class PostsRepository {
-  PostsRepository({required PostsApi api, required LocalDataService local, DateTime Function()? clock})
-      : _api = api,
-        _local = local,
-        _clock = clock ?? DateTime.now;
+  PostsRepository({required this.api, required this.local, DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
 
-  final PostsApi _api;
-  final LocalDataService _local;
+  final PostsApi api;
+  final LocalDataService local;
   final DateTime Function() _clock;
 
-  Stream<List<PostModel>> watchFeed(String userId) => _local.watchFeed(userId);
+  Stream<List<PostModel>> watchFeed(String userId) => local.watchFeed(userId);
 
-  Stream<PostModel?> watchPost(String postId, String userId) => _local.watchPost(postId, userId);
+  Stream<PostModel?> watchPost(String postId, String userId) => local.watchPost(postId, userId);
 
-  Stream<List<CommentModel>> watchComments(String postId) => _local.watchComments(postId);
+  Stream<List<CommentModel>> watchComments(String postId) => local.watchComments(postId);
 
   Future<void> toggleLike({required String postId, required String userId}) =>
-      _local.toggleLike(postId: postId, userId: userId);
+      local.toggleLike(postId: postId, userId: userId);
 
   Future<void> addComment({required String postId, required String userId, required String body}) =>
-      _local.addComment(postId: postId, authorId: userId, body: body);
+      local.addComment(postId: postId, authorId: userId, body: body);
 
   /// Скачивает посты из API и сохраняет в базу. Возвращает количество сохранённых постов.
   /// Ошибку сети пробрасывает дальше: её покажет UI, а данные в базе останутся.
   Future<int> refreshFromApi({int limit = 30}) async {
-    final response = await _api.getPosts(limit: limit);
+    final response = await api.getPosts(limit: limit);
     final now = _clock();
     final records = response.posts.map((dto) => mapDto(dto, now)).toList();
-    await _local.upsertPosts(records);
+    await local.upsertPosts(records);
     return records.length;
   }
 
@@ -70,7 +68,7 @@ class PostsRepository {
 
     final now = _clock();
     final id = 'local-${now.microsecondsSinceEpoch}';
-    await _local.insertPost(
+    await local.insertPost(
       PostRecord(
         id: id,
         authorId: userId,
