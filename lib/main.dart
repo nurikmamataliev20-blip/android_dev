@@ -1,3 +1,4 @@
+import 'package:android_dev/core/lifecycle/app_lifecycle_observer.dart';
 import 'package:android_dev/core/prefs/shared_prefs_provider.dart';
 import 'package:android_dev/core/theme/app_theme.dart';
 import 'package:android_dev/core/theme/theme_controller.dart';
@@ -22,13 +23,15 @@ class MainApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Instaclone',
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ref.watch(themeControllerProvider),
-      home: const AuthGate(),
+    return AppLifecycleObserver(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Instaclone',
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ref.watch(themeControllerProvider),
+        home: const AuthGate(),
+      ),
     );
   }
 }
