@@ -1,3 +1,4 @@
+import 'package:android_dev/core/background/background_sync.dart';
 import 'package:android_dev/core/theme/theme_controller.dart';
 import 'package:android_dev/screens/home_screen/state/auth_controller.dart';
 import 'package:android_dev/widgets/avatar.dart';
@@ -6,6 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProfileTab extends ConsumerWidget {
   const ProfileTab({super.key});
+
+  Future<void> _runBackgroundSync(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(notificationServiceProvider).requestPermission();
+    await ref.read(backgroundSyncSchedulerProvider).runOnceNow();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Фоновая задача запущена, ждите уведомление')),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +69,19 @@ class ProfileTab extends ConsumerWidget {
                   selected: {themeMode},
                   onSelectionChanged: (selection) =>
                       ref.read(themeControllerProvider.notifier).setMode(selection.first),
+                ),
+                const SizedBox(height: 32),
+                Text('Фоновая синхронизация', style: text.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'WorkManager обновляет ленту каждые 15 минут и присылает уведомление.',
+                  style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonalIcon(
+                  onPressed: () => _runBackgroundSync(context, ref),
+                  icon: const Icon(Icons.sync),
+                  label: const Text('Запустить сейчас'),
                 ),
                 const SizedBox(height: 32),
                 OutlinedButton.icon(

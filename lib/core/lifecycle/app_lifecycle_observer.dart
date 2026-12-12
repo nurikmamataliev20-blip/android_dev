@@ -1,3 +1,4 @@
+import 'package:android_dev/core/background/background_sync.dart';
 import 'package:android_dev/screens/home_screen/state/feed_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +30,14 @@ class _AppLifecycleObserverState extends ConsumerState<AppLifecycleObserver> {
       onDetach: () => debugPrint('[lifecycle] detach'),
     );
     // первая синхронизация после того, как построился первый кадр
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncFeed());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncFeed();
+      // Android 13+: спрашиваем разрешение на уведомления для фоновой синхронизации
+      ref.read(notificationServiceProvider).requestPermission().catchError((Object e) {
+        debugPrint('[notifications] permission request failed: $e');
+        return false;
+      });
+    });
   }
 
   void _syncFeed() {

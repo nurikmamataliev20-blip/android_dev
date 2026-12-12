@@ -1,3 +1,4 @@
+import 'package:android_dev/core/background/background_sync.dart';
 import 'package:android_dev/core/lifecycle/app_lifecycle_observer.dart';
 import 'package:android_dev/core/prefs/shared_prefs_provider.dart';
 import 'package:android_dev/core/router/app_router.dart';
@@ -10,6 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  try {
+    await const BackgroundSyncScheduler().init();
+  } catch (e) {
+    // фоновая синхронизация не должна мешать запуску приложения
+    debugPrint('WorkManager init failed: $e');
+  }
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
