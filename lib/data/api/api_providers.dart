@@ -13,7 +13,10 @@ Dio createDio() {
     ),
   );
   if (kDebugMode) {
-    dio.interceptors.add(LogInterceptor(responseBody: false, logPrint: debugPrint));
+    dio.interceptors.add(LogInterceptor(
+        responseBody: false,
+        logPrint: (message) => debugPrint(message.toString()),
+      ));
   }
   return dio;
 }
