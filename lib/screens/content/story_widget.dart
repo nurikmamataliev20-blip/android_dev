@@ -10,7 +10,7 @@ class StoryWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => Dialog(
-        backgroundColor: Colors.black,
+        backgroundColor: Theme.of(context).colorScheme.scrim,
         insetPadding: const EdgeInsets.all(16),
         child: Image.network(story.imageUrl, fit: BoxFit.cover),
       ),
@@ -19,6 +19,7 @@ class StoryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () => _openStory(context),
       child: Padding(
@@ -28,10 +29,10 @@ class StoryWidget extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [Colors.purple, Colors.orange],
+                  colors: [scheme.primary, scheme.tertiary],
                 ),
               ),
               child: Avatar(imageUrl: story.avatarUrl, radius: 30),

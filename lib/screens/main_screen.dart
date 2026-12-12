@@ -31,15 +31,15 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Colors.grey[200],
       bottomNavigationBar: AnimatedBottomNavigationBar(
         icons: _icons,
         activeIndex: _currentIndex,
         gapLocation: GapLocation.none,
-        backgroundColor: Colors.white,
-        activeColor: Colors.black,
-        inactiveColor: Colors.grey,
+        backgroundColor: scheme.surfaceContainer,
+        activeColor: scheme.primary,
+        inactiveColor: scheme.onSurfaceVariant,
         onTap: (index) => setState(() => _currentIndex = index),
       ),
       body: AnimatedIndexedStack(

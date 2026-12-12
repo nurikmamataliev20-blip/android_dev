@@ -9,7 +9,7 @@ class StoriesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       height: 110,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,

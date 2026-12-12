@@ -13,7 +13,6 @@ class HomeTab extends ConsumerWidget {
     final posts = ref.watch(feedPostsProvider);
 
     return Scaffold(
-      backgroundColor: Colors.grey[200],
       appBar: AppBar(title: const Text('Instagram')),
       body: Column(
         children: [

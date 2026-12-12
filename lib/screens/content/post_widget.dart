@@ -19,77 +19,80 @@ class PostWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.grey,
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: Row(
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Row(
+                children: [
+                  Avatar(imageUrl: post.authorAvatarUrl, radius: 16, label: post.authorName),
+                  const SizedBox(width: 8),
+                  Text(post.authorName, style: text.titleSmall),
+                ],
+              ),
+            ),
+            Image.network(
+              post.imageUrl,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              semanticLabel: 'Фото поста ${post.authorName}',
+            ),
+            Row(
               children: [
-                Avatar(imageUrl: post.authorAvatarUrl, radius: 16),
-                const SizedBox(width: 8),
-                Text(post.authorName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                IconButton(
+                  tooltip: post.isLiked ? 'Убрать лайк' : 'Поставить лайк',
+                  icon: Icon(
+                    post.isLiked ? Icons.favorite : Icons.favorite_border,
+                    color: post.isLiked ? scheme.primary : null,
+                  ),
+                  onPressed: () => ref.read(feedControllerProvider).toggleLike(post.id),
+                ),
+                IconButton(
+                  tooltip: 'Комментарии',
+                  icon: const Icon(Icons.mode_comment_outlined),
+                  onPressed: () => _openComments(context),
+                ),
+                IconButton(
+                  tooltip: 'Поделиться',
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () {},
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Сохранить',
+                  icon: const Icon(Icons.bookmark_border),
+                  onPressed: () {},
+                ),
               ],
             ),
-          ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8.0),
-            child: Image.network(post.imageUrl, width: double.infinity, fit: BoxFit.cover),
-          ),
-          Row(
-            children: [
-              IconButton(
-                icon: Icon(
-                  post.isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: post.isLiked ? Colors.red : null,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text('Лайков: ${post.likeCount}', style: text.titleSmall),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+              child: Text(post.description, style: text.bodyLarge),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: GestureDetector(
+                onTap: () => _openComments(context),
+                child: Text(
+                  'Все комментарии (${post.commentCount})',
+                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                 ),
-                onPressed: () => ref.read(feedControllerProvider).toggleLike(post.id),
-              ),
-              IconButton(
-                icon: const Icon(Icons.comment),
-                onPressed: () => _openComments(context),
-              ),
-              IconButton(icon: const Icon(Icons.share), onPressed: () {}),
-              const Spacer(),
-              IconButton(icon: const Icon(Icons.bookmark_border), onPressed: () {}),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              'Лайков: ${post.likeCount}',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-            child: Text(post.description, style: const TextStyle(fontSize: 16.0)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: GestureDetector(
-              onTap: () => _openComments(context),
-              child: Text(
-                'Все комментарии (${post.commentCount})',
-                style: const TextStyle(color: Colors.grey),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
